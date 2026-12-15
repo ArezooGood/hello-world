@@ -372,7 +372,7 @@ input[type='range'] {
 /* ---------- Toast ---------- */
 .toast {
   position: fixed;
-  top: max(72px, calc(env(safe-area-inset-top) + 64px));
+  bottom: 150px;
   left: 50%;
   transform: translateX(-50%);
   max-width: min(520px, 90vw);
@@ -412,4 +412,122 @@ input[type='range'] {
     transition: none !important;
     animation: none !important;
   }
+}
+
+/* ---------- API key ---------- */
+.panel hr {
+  width: 100%;
+  margin: 0;
+  border: 0;
+  border-top: 1px solid rgba(255, 255, 255, 0.55);
+}
+
+.key-status {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  margin-left: 4px;
+  font-weight: 600;
+}
+
+.key-status::before {
+  content: '';
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: #c9b8a8;
+}
+
+.key-status.ok::before {
+  background: #4cc46b;
+}
+
+.key-status.missing::before {
+  background: var(--accent);
+}
+
+.key-form {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 8px;
+}
+
+.key-form input {
+  min-width: 0;
+  padding: 9px 12px;
+  border-radius: 14px;
+  border: 1px solid rgba(255, 255, 255, 0.65);
+  background: rgba(255, 255, 255, 0.4);
+  color: var(--ink);
+  font: inherit;
+  font-size: 13.5px;
+  font-weight: 600;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.8);
+  outline: none;
+  user-select: text;
+  -webkit-user-select: text;
+}
+
+.key-form input:focus {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 3px rgba(255, 138, 61, 0.2);
+}
+
+.mini {
+  padding: 0 14px;
+  border-radius: 14px;
+  border: 1px solid rgba(255, 255, 255, 0.6);
+  background: linear-gradient(145deg, rgba(255, 158, 92, 0.9), rgba(255, 120, 66, 0.75));
+  color: #fff;
+  font: inherit;
+  font-size: 13px;
+  font-weight: 700;
+  cursor: pointer;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.5), 0 6px 14px rgba(255, 120, 66, 0.25);
+  transition: transform 0.2s, opacity 0.2s;
+}
+
+.mini:active {
+  transform: scale(0.95);
+}
+
+.mini:disabled {
+  opacity: 0.6;
+  cursor: progress;
+}
+
+.key-foot {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+  min-height: 16px;
+}
+
+.key-foot .note.error {
+  color: #d64545;
+}
+
+.link {
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--ink-soft);
+  font: inherit;
+  font-size: 11.5px;
+  font-weight: 700;
+  text-decoration: underline;
+  cursor: pointer;
+}
+
+.corner.needs-key::after {
+  content: '';
+  position: absolute;
+  top: 6px;
+  right: 6px;
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: var(--accent);
+  box-shadow: 0 0 0 2px rgba(255, 255, 255, 0.85);
 }
