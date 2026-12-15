@@ -58,7 +58,7 @@ async function createCall({ apiKey, sdp, session }) {
 }
 
 function friendly(err) {
-  if (err.status === 401) return 'OpenAI rejected the API key. Check OPENAI_API_KEY in your .env file.';
+  if (err.status === 401) return 'OpenAI rejected the API key. Update it in Settings.';
   if (err.status === 429) return 'OpenAI rate limit or quota reached. Check your OpenAI billing and try again.';
   return err.message || 'Could not reach OpenAI.';
 }
@@ -79,7 +79,7 @@ export function sessionHandler(getEnv) {
 
     const { apiKey, model: defaultModel } = getEnv();
     if (!apiKey) {
-      return send(500, { error: 'OPENAI_API_KEY is not set. Add it to your .env file and restart the server.' });
+      return send(500, { error: 'No OpenAI API key yet. Add it in Settings.', code: 'no_key' });
     }
 
     let sdp = '';

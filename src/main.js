@@ -111,8 +111,15 @@ abby.onCountChange = (n, by) => {
 };
 
 async function start() {
+  audioContext(); // create while we still have the user's tap
   ui.setState('connecting');
-  audioContext();
+  const key = await ui.refreshKey();
+  if (!key.configured && !key.unavailable) {
+    ui.setState('idle');
+    ui.openSettings(true);
+    ui.toast('Add your OpenAI API key to start talking.');
+    return;
+  }
   const c = (client = new RealtimeClient());
   c.on('mic-stream', (s) => (micMeter = new LevelMeter(s)))
     .on('remote-stream', (s) => (voiceMeter = new LevelMeter(s)))
@@ -156,6 +163,10 @@ async function start() {
     ui.toast(msg, 7000);
     abby.setEmotion('sad', 0.6);
     stop();
+    if (/settings/i.test(msg)) {
+      ui.refreshKey();
+      ui.openSettings(true);
+    }
   }
 }
 

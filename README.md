@@ -17,12 +17,15 @@ You need [Node.js](https://nodejs.org) (`brew install node`) and an OpenAI API k
 
 ```bash
 npm install
-cp .env.example .env      # then paste your key into .env
 npm run dev               # open http://localhost:5173
 ```
 
-Your API key stays on the server (`server/realtime.js`) and is never sent to the browser.
-`.env` is git-ignored.
+Then open **Settings** (the slider disc, top right), paste your key under **OpenAI API key**, and press **Save**.
+Abby checks the key with OpenAI and then stores it on your computer in `.abby-secrets.json`, which is
+git-ignored and readable only by you. The key is never stored in the browser and never sent anywhere except
+OpenAI. You can replace or remove it from Settings at any time, with no restart needed.
+
+You can also put `OPENAI_API_KEY=...` in a `.env` file instead (see `.env.example`). A key saved in Settings takes priority.
 
 Production build: `npm run build && npm start` (serves on http://localhost:3000).
 
@@ -42,3 +45,4 @@ Production build: `npm run build && npm start` (serves on http://localhost:3000)
 | `src/ui.js`, `src/style.css` | Glass UI |
 | `server/realtime.js` | `/api/session`: forwards the WebRTC offer to OpenAI with your key |
 | `server/persona.js` | Abby's personality and tools |
+| `server/keystore.js`, `server/keyApi.js` | Securely save, check and remove the API key (local only) |

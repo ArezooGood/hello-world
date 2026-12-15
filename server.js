@@ -5,6 +5,8 @@ import { readFile, stat } from 'node:fs/promises';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { sessionHandler } from './server/realtime.js';
+import { keyHandler } from './server/keyApi.js';
+import { readKey } from './server/keystore.js';
 
 try {
   process.loadEnvFile();
@@ -23,14 +25,17 @@ const types = {
 };
 
 const api = sessionHandler(() => ({
-  apiKey: process.env.OPENAI_API_KEY,
+  apiKey: readKey().key,
   model: process.env.OPENAI_REALTIME_MODEL,
 }));
+
+const keys = keyHandler();
 
 http
   .createServer(async (req, res) => {
     const url = new URL(req.url, 'http://localhost');
     if (url.pathname === '/api/session') return api(req, res);
+    if (url.pathname === '/api/key') return keys(req, res);
 
     let file = path.join(dist, decodeURIComponent(url.pathname));
     if (!file.startsWith(dist)) {

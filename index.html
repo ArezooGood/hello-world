@@ -21,6 +21,27 @@
 
     <aside id="settings" class="panel glass hidden" aria-label="Settings">
       <h2>Settings</h2>
+      <section class="row key-row" aria-labelledby="keyLabel">
+        <span id="keyLabel">OpenAI API key <em id="keyStatus" class="key-status">Checking…</em></span>
+        <form id="keyForm" class="key-form" autocomplete="off">
+          <input
+            id="keyInput"
+            type="password"
+            name="openai-api-key"
+            placeholder="Paste key (sk-…)"
+            autocomplete="off"
+            autocapitalize="off"
+            spellcheck="false"
+            aria-label="OpenAI API key"
+          />
+          <button id="keySave" type="submit" class="mini">Save</button>
+        </form>
+        <div class="key-foot">
+          <span id="keyMsg" class="note">Kept on this computer only.</span>
+          <button id="keyRemove" type="button" class="link" hidden>Remove</button>
+        </div>
+      </section>
+      <hr />
       <label class="row">
         <span>Voice</span>
         <select id="voice">

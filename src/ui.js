@@ -59,6 +59,85 @@ export function createUI({ onTalk, onMute }) {
   });
   document.addEventListener('keydown', (e) => e.key === 'Escape' && togglePanel(false));
 
+  // ---------- OpenAI API key ----------
+  // The key is sent once to our own local server, which checks it with OpenAI and stores it
+  // on disk. The browser never keeps it: no localStorage, and the field is cleared after saving.
+  const key = {
+    form: $('keyForm'),
+    input: $('keyInput'),
+    save: $('keySave'),
+    status: $('keyStatus'),
+    msg: $('keyMsg'),
+    remove: $('keyRemove'),
+  };
+  let keyState = { configured: false, source: null, hint: null };
+
+  function renderKey(s, msg, isError = false) {
+    keyState = s;
+    key.status.textContent = s.unavailable ? 'Unavailable' : s.configured ? `Connected · ${s.hint}` : 'Not set';
+    key.status.className = `key-status ${s.configured ? 'ok' : 'missing'}`;
+    key.remove.hidden = s.source !== 'settings';
+    key.input.placeholder = s.configured ? 'Replace key (sk-…)' : 'Paste key (sk-…)';
+    key.msg.textContent =
+      msg ?? (s.source === 'env' ? 'Using the key from your .env file.' : 'Kept on this computer only.');
+    key.msg.classList.toggle('error', isError);
+    gear.classList.toggle('needs-key', !s.configured && !s.unavailable);
+  }
+
+  async function keyRequest(method, body) {
+    const res = await fetch('/api/key', {
+      method,
+      headers: body ? { 'Content-Type': 'application/json' } : undefined,
+      body: body ? JSON.stringify(body) : undefined,
+    });
+    const data = await res.json().catch(() => ({}));
+    if (!res.ok) throw new Error(data.error || `Request failed (${res.status})`);
+    return data;
+  }
+
+  async function refreshKey() {
+    try {
+      renderKey(await keyRequest('GET'));
+    } catch (err) {
+      renderKey({ configured: false, unavailable: true }, err.message, true);
+    }
+    return keyState;
+  }
+
+  key.form.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const apiKey = key.input.value.trim();
+    if (!apiKey) return key.input.focus();
+    key.save.disabled = true;
+    key.save.textContent = '…';
+    renderKey(keyState, 'Checking with OpenAI…');
+    try {
+      const s = await keyRequest('POST', { apiKey });
+      key.input.value = '';
+      renderKey(s, s.warning || 'Saved. You’re ready to talk!');
+    } catch (err) {
+      renderKey(keyState, err.message, true);
+    } finally {
+      key.save.disabled = false;
+      key.save.textContent = 'Save';
+    }
+  });
+
+  key.remove.addEventListener('click', async () => {
+    try {
+      renderKey(await keyRequest('DELETE'), 'Key removed.');
+    } catch (err) {
+      renderKey(keyState, err.message, true);
+    }
+  });
+
+  function openSettings(focusKey = false) {
+    togglePanel(true);
+    if (focusKey) setTimeout(() => key.input.focus(), 120);
+  }
+
+  refreshKey();
+
   talk.addEventListener('click', () => onTalk(talk.dataset.state));
   mute.addEventListener('click', () => {
     const muted = mute.getAttribute('aria-pressed') !== 'true';
@@ -122,6 +201,8 @@ export function createUI({ onTalk, onMute }) {
     get settings() {
       return settings;
     },
+    refreshKey,
+    openSettings,
     setState,
     setMuted,
     setLevel,
